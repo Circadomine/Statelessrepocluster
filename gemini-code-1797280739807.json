@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "repos": {
+    "dev_ide": "repos/stack-dev-ide",
+    "anaconda_ai": "repos/stack-anaconda-ai",
+    "incus_docker": "repos/infra-incus-docker",
+    "windows_lab": "repos/infra-windows-lab",
+    "self_improver": "repos/agent-self-improver"
+  },
+  "windows_lab": {
+    "win11_pro_vm": "win11-pro-workstation",
+    "win_server_vm": "win-server-net-core",
+    "lab_bridge": "incuswinbr0",
+    "lab_subnet": "10.210.0.1/24"
+  },
+  "last_action": "init",
+  "last_status": "ready",
+  "learned_notes": []
+}

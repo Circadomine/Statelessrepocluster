@@ -1,0 +1,23 @@
+# Run inside the Windows Server Evaluation VM (Administrator PowerShell)
+# Configures static IP on the Incus lab bridge and installs DNS, DHCP, and Routing (RRAS) roles.
+
+param(
+    [string]$InterfaceAlias = "Ethernet",
+    [string]$IPAddress = "10.210.0.10",
+    [int]$PrefixLength = 24,
+    [string]$DefaultGateway = "10.210.0.1",
+    [string]$DnsServer = "127.0.0.1"
+)
+
+Write-Host "[1/3] Configuring static IP $IPAddress/$PrefixLength on $InterfaceAlias..."
+New-NetIPAddress -InterfaceAlias $InterfaceAlias -IPAddress $IPAddress -PrefixLength $PrefixLength -DefaultGateway $DefaultGateway -ErrorAction SilentlyContinue
+Set-DnsClientServerAddress -InterfaceAlias $InterfaceAlias -ServerAddresses @($DnsServer, "1.1.1.1")
+
+Write-Host "[2/3] Installing Windows Server DNS, DHCP, and Routing roles..."
+Install-WindowsFeature -Name DNS, DHCP, Routing -IncludeManagementTools
+
+Write-Host "[3/3] Creating baseline DHCP scope (10.210.0.100 - 10.210.0.200)..."
+Add-DhcpServerv4Scope -Name "IncusWindowsLab" -StartRange 10.210.0.100 -EndRange 10.210.0.200 -SubnetMask 255.255.255.0 -State Active -ErrorAction SilentlyContinue
+Set-DhcpServerv4OptionValue -ScopeId 10.210.0.0 -Router $DefaultGateway -DnsServer $IPAddress
+
+Write-Host "Windows Network Server baseline configured."
